@@ -189,6 +189,13 @@ namespace Lucius3Trainer
             }
         }
 
+        [HarmonyPatch(typeof(CinemaDirector.SetTaskEvent), "Trigger")]
+        static class NotebookInScenes
+        {
+            // A scene from another chapter ticks off tasks this chapter does not have. That error would leave the scene hanging forever.
+            static Exception Finalizer(Exception __exception) => __exception is ArgumentOutOfRangeException ? null : __exception;
+        }
+
         [HarmonyPatch(typeof(Achievements), "SetAchievement")]
         static class NoAchievements
         {

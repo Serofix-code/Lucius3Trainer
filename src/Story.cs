@@ -53,6 +53,12 @@ namespace Lucius3Trainer
             }
         }
 
+        public static GameObject Find(string group, string name)
+        {
+            var t = Root ? Root.Find(group + "/" + name) : null;
+            return t ? t.gameObject : null;
+        }
+
         // True while the trainer changes something itself: that should not unlock achievements
         public static bool Quiet { get; private set; }
 

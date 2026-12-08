@@ -12,8 +12,8 @@ namespace Lucius3Trainer
     {
         public const float Width = 780;
 
-        static readonly string[] Tabs = { "Cheats", "Items", "Hints", "Story", "People", "Travel", "Photo", "World", "Cutscenes", "Saves", "Keys" };
-        static readonly Action[] Pages = { CheatsPage, ItemsPage, HintsPage, StoryPage, PeoplePage, TravelPage, PhotoPage, WorldPage, CutscenesPage, SavesPage, KeysPage };
+        static readonly string[] Tabs = { "Cheats", "Items", "Hints", "Story", "People", "Travel", "Photo", "World", "Cutscenes", "Achievements", "Saves", "Keys" };
+        static readonly Action[] Pages = { CheatsPage, ItemsPage, HintsPage, StoryPage, PeoplePage, TravelPage, PhotoPage, WorldPage, CutscenesPage, AchievementsPage, SavesPage, KeysPage };
         static readonly Vector2[] Scrolls = new Vector2[Tabs.Length];
         static int _tab;
 
@@ -23,6 +23,7 @@ namespace Lucius3Trainer
         {
             if (Pages[_tab] == ItemsPage) Items.LoadNext();
             if (Pages[_tab] == TravelPage || Pages[_tab] == PeoplePage) Travel.RefreshLists(false);
+            if (Pages[_tab] == AchievementsPage) Achieve.Refresh();
             if (Pages[_tab] == StoryPage || Pages[_tab] == PeoplePage) Story.RefreshSpots();
         }
 
@@ -430,6 +431,37 @@ namespace Lucius3Trainer
                     TrainerBehaviour.SetOpen(false);
                     Util.Try("Cutscene", () => Game.Get.RunCutscene(c));
                 }
+                GUILayout.EndHorizontal();
+            }
+        }
+
+        // ---- achievements ----
+
+        static void AchievementsPage()
+        {
+            GUILayout.Label("Unlock gives it to you on Steam right away, and the trainer can not take it back. Start sets up the part of the game that earns it. That can jump the story to another chapter, so your save is copied first (see Saves).", Ui.Label);
+            GUILayout.Space(4);
+            var left = Achieve.Goals.Where(g => !g.Done).ToList();
+            if (!Achieve.Connected) GUILayout.Label("<color=#f0a854>The game is not connected to Steam, so nothing can unlock right now.</color>", Ui.Label);
+            else
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label((Achieve.Goals.Count - left.Count) + " of " + Achieve.Goals.Count + " unlocked", Ui.Mission);
+                if (left.Count > 0 && Ui.Confirm("achall", "Unlock all", 110)) Util.Try("Unlock", () => Achieve.Unlock(left));
+                GUILayout.EndHorizontal();
+            }
+            if (Plugin.BlockAchievements.Value) Set(Plugin.BlockAchievements, Ui.Toggle("Block achievements", "This is on, so Start will not unlock anything. Unlock still works.", true));
+            GUILayout.Space(4);
+            foreach (var g in Achieve.Goals)
+            {
+                GUILayout.BeginHorizontal(Ui.Row);
+                GUILayout.BeginVertical();
+                string state = g.Done ? "  <color=#7ed378>unlocked</color>" : g.Progress != null && Util.InGame && Statistics.Get ? "  <color=#f0a854>" + g.Progress() + "</color>" : "";
+                GUILayout.Label(g.Name + state, Ui.Label);
+                GUILayout.Label(g.Info + ". " + g.How + ".", Ui.Small);
+                GUILayout.EndVertical();
+                if (Util.InGame && Ui.Confirm("start" + g.Id, "Start", 64)) Util.Try("Achievement", () => Achieve.Begin(g));
+                if (Achieve.Connected && !g.Done && Ui.Confirm("ach" + g.Id, "Unlock", 70)) Util.Try("Unlock", () => Achieve.Unlock(new List<Achieve.Goal> { g }));
                 GUILayout.EndHorizontal();
             }
         }

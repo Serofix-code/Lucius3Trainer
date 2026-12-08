@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
-using HarmonyLib;
 using UnityEngine;
 using UnityStandardAssets.CinematicEffects;
 
@@ -224,9 +223,7 @@ namespace Lucius3Trainer
         // Only puts it in your own Steam screenshot list. Uploading stays up to you.
         static bool ToSteam(string file, int w, int h)
         {
-            // calling Steam when the game did not connect to it would crash
-            var on = AccessTools.Property(AccessTools.TypeByName("SteamManager"), "Initialized");
-            return on != null && (bool)on.GetValue(null, null) && Steamworks.SteamScreenshots.AddScreenshotToLibrary(file, null, w, h) != Steamworks.ScreenshotHandle.Invalid;
+            return Achieve.SteamOn && Steamworks.SteamScreenshots.AddScreenshotToLibrary(file, null, w, h) != Steamworks.ScreenshotHandle.Invalid;
         }
 
         public static void OpenFolder()
