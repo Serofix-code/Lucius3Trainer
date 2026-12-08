@@ -25,6 +25,12 @@ An in game menu for **Lucius III** (Steam, PC). Press **F1** and cheat, fly, tel
 
 The Story, People, Photo and Achievements tabs are new in version 1.1.0.
 
+![The Story tab with what each scene still needs, and the People tab](docs/story-people.png)
+*Story shows what each scene still needs and can set it up. People teleports you to anyone in town.*
+
+![Lucius in front of the diner, taken in photo mode](docs/photo.jpg)
+*Photo mode hides the HUD and lets you put the camera anywhere.*
+
 ### Achievements
 
 Each one has two buttons, and both ask for a second click:
