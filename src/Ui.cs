@@ -12,7 +12,7 @@ namespace Lucius3Trainer
         public static readonly Color Orange = new Color32(240, 168, 84, 255);
         public static readonly Color Blue = new Color32(120, 190, 240, 255);
 
-        public static GUIStyle Window, Title, Label, Small, Head, Button, Danger, Tab, TabOn, Row, On, Off, Field, Panel, Mark, Mission, Line;
+        public static GUIStyle Window, Title, Label, Small, Head, Button, Danger, Tab, TabOn, Row, On, Off, Field, Panel, Mark, Mission, Line, Choice;
         static GUIStyle _bar, _thumb;
         static Texture2D _white;
 
@@ -72,6 +72,9 @@ namespace Lucius3Trainer
             On = MakeButton(Red, new Color32(220, 66, 56, 255), Color.white);
             On.fontStyle = FontStyle.Bold;
             Off = MakeButton(new Color32(44, 36, 35, 255), new Color32(84, 58, 54, 255), Dim);
+            Choice = new GUIStyle(Off);
+            Choice.onNormal.background = Choice.onHover.background = Choice.onActive.background = On.normal.background;
+            Choice.onNormal.textColor = Choice.onHover.textColor = Choice.onActive.textColor = Color.white;
             Tab = MakeButton(new Color32(26, 19, 19, 255), new Color32(60, 40, 38, 255), Dim, TextAnchor.MiddleLeft);
             Tab.fontSize = 14;
             Tab.padding = new RectOffset(14, 8, 9, 9);

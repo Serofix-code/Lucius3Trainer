@@ -12,17 +12,18 @@ namespace Lucius3Trainer
     {
         public const float Width = 780;
 
-        static readonly string[] Tabs = { "Cheats", "Items", "Hints", "Travel", "World", "Cutscenes", "Saves", "Keys" };
-        static readonly Action[] Pages = { CheatsPage, ItemsPage, HintsPage, TravelPage, WorldPage, CutscenesPage, SavesPage, KeysPage };
+        static readonly string[] Tabs = { "Cheats", "Items", "Hints", "Story", "People", "Travel", "Photo", "World", "Cutscenes", "Saves", "Keys" };
+        static readonly Action[] Pages = { CheatsPage, ItemsPage, HintsPage, StoryPage, PeoplePage, TravelPage, PhotoPage, WorldPage, CutscenesPage, SavesPage, KeysPage };
         static readonly Vector2[] Scrolls = new Vector2[Tabs.Length];
         static int _tab;
 
-        public static bool ShowsHints => _tab == 2;
+        public static bool ShowsHints => Pages[_tab] == HintsPage;
 
         public static void Update()
         {
-            if (_tab == 1) Items.LoadNext();
-            if (_tab == 3) Travel.RefreshLists(false);
+            if (Pages[_tab] == ItemsPage) Items.LoadNext();
+            if (Pages[_tab] == TravelPage || Pages[_tab] == PeoplePage) Travel.RefreshLists(false);
+            if (Pages[_tab] == StoryPage || Pages[_tab] == PeoplePage) Story.RefreshSpots();
         }
 
         public static void Draw(float height)
@@ -158,13 +159,130 @@ namespace Lucius3Trainer
             if (Hints.Things.Count == 0) GUILayout.Label("Nothing to use in range.", Ui.Small);
             foreach (var t in Hints.Things.ToList())
             {
+                if (!t.Item) continue;
                 GUILayout.BeginHorizontal(Ui.Row);
                 GUILayout.Label(Overlay.Line(t), Ui.Label);
-                foreach (var need in t.NeedItems.ToList())
-                    if (Items.Count(need) == 0 && Ui.Btn("Give " + need.Name, 150)) Util.Try("Give item", () => Items.Give(need));
+                FixButton("thing" + t.Item.GetInstanceID(), t.Name, t.Fixes);
                 if (Ui.Btn("Go", 44) && t.Item) Travel.To(t.Item.transform.position, true);
                 GUILayout.EndHorizontal();
             }
+        }
+
+        // Does what a locked thing needs. Changes to the story ask for a second click.
+        static void FixButton(string id, string name, List<Story.Fix> fixes)
+        {
+            if (fixes == null || fixes.Count == 0) return;
+            string text = fixes.Count == 1 ? fixes[0].Text : "Do all " + fixes.Count;
+            if (fixes.Any(f => f.Changes) ? Ui.Confirm(id, text, 190) : Ui.Btn(text, 190)) Util.Try("Unlock", () => Story.Run(name, fixes));
+        }
+
+        // ---- story ----
+
+        static string _storySearch = "";
+
+        static void StoryPage()
+        {
+            if (!NeedGame()) return;
+            GUILayout.Label("Spoilers. This is how the game remembers what happened. Skipping ahead can leave a mission in a strange state, so the trainer copies your save first (see Saves).", Ui.Label);
+            GUILayout.Space(4);
+            _storySearch = Search(_storySearch);
+
+            Ui.Header("What can happen in this chapter");
+            GUILayout.Label("Scenes that start when you walk to a place. Go takes you there.", Ui.Small);
+            foreach (var s in Story.Spots.ToList())
+            {
+                if (!s.Trigger || !s.Scene || !Has(s.Name + " " + string.Join(" ", s.Needs.ToArray()), _storySearch)) continue;
+                GUILayout.BeginHorizontal(Ui.Row);
+                string text = (s.Ready ? "<color=#7ed378>" : "<color=#f0a854>") + s.Name + "</color>";
+                if (!s.Ready) text += "  <color=#a0948c>needs " + string.Join(" and ", s.Needs.ToArray()) + "</color>";
+                GUILayout.Label(text, Ui.Label);
+                if (!s.Ready) FixButton("spot" + s.Trigger.GetInstanceID(), s.Name, s.Fixes);
+                if (Ui.Btn("Go", 44)) Travel.To(s.Pos, true);
+                GUILayout.EndHorizontal();
+            }
+
+            string group = null;
+            foreach (var s in Story.Steps.ToList())
+            {
+                if (!s.Object || !Has(s.Name + " " + s.Group, _storySearch)) continue;
+                if (group != s.Group) Ui.Header(group = s.Group);
+                bool on = s.Object.activeSelf;
+                GUILayout.BeginHorizontal(Ui.Row);
+                GUILayout.Label(s.Name + (on ? "  <color=#7ed378>done</color>" : ""), Ui.Label);
+                if (Ui.Confirm("step" + s.Group + s.Name, on ? "Undo" : "Mark as done", 110)) Util.Try("Story step", () => Story.Run(s.Name, new List<Story.Fix> { Story.SwitchFix(s.Object, !on) }));
+                GUILayout.EndHorizontal();
+            }
+        }
+
+        // ---- people ----
+
+        static string _peopleSearch = "";
+
+        static void PeoplePage()
+        {
+            if (!NeedGame()) return;
+            GUILayout.Label("Teleport to a person. You land in front of them.", Ui.Label);
+            GUILayout.Space(4);
+            _peopleSearch = Search(_peopleSearch);
+            GUILayout.Space(6);
+            foreach (var c in Travel.People.ToList())
+            {
+                if (!c || !Has(Util.Pretty(c.name), _peopleSearch)) continue;
+                GUILayout.BeginHorizontal(Ui.Row);
+                string dead = Player.Get.killedCharacters.Contains(c.name) ? "  <color=#f0a854>dead</color>" : "";
+                GUILayout.Label(Util.Pretty(c.name) + "  <color=#a0948c>" + Vector3.Distance(Player.Get.transform.position, c.transform.position).ToString("0") + " m</color>" + dead, Ui.Label);
+                if (Ui.Btn("Teleport", 80)) Util.Try("Teleport", () => Travel.ToPerson(c));
+                GUILayout.EndHorizontal();
+            }
+            var away = Travel.Away.Where(c => c && Has(Util.Pretty(c.name), _peopleSearch)).ToList();
+            var coming = away.Select(c => new { Who = c, Spot = Story.WhereIs(c.name) }).Where(x => x.Spot != null).ToList();
+            if (coming.Count > 0)
+            {
+                Ui.Header("Not there until you come near");
+                GUILayout.Label("The game puts these people in place when you get close. That can also start their scene.", Ui.Small);
+                foreach (var x in coming)
+                {
+                    GUILayout.BeginHorizontal(Ui.Row);
+                    GUILayout.Label(Util.Pretty(x.Who.name) + "  <color=#a0948c>" + Vector3.Distance(Player.Get.transform.position, x.Spot.Pos).ToString("0") + " m</color>", Ui.Label);
+                    if (Ui.Btn("Teleport", 80)) Util.Try("Teleport", () => Travel.Meet(x.Who, x.Spot));
+                    GUILayout.EndHorizontal();
+                }
+            }
+            var gone = away.Where(c => coming.All(x => x.Who != c)).Select(c => Util.Pretty(c.name) + (Player.Get.killedCharacters.Contains(c.name) ? " (dead)" : "")).ToArray();
+            if (gone.Length == 0) return;
+            Ui.Header("Not in town right now");
+            GUILayout.Label("The story has no place for them at this point: " + string.Join(", ", gone) + ".", Ui.Small);
+        }
+
+        // ---- photo ----
+
+        static void PhotoPage()
+        {
+            if (Ui.Toggle("Photo mode", "Stops time, hides everything on screen and lets the camera fly. Click to take a photo.", Photo.Active, Plugin.PhotoKey.Value) != Photo.Active) Util.Try("Photo mode", Photo.Toggle);
+            if (Photo.Active)
+            {
+                if (Ui.Toggle("Stop time", "Places and people far away only load while time runs.", Photo.Frozen) != Photo.Frozen) Photo.Freeze(!Photo.Frozen);
+                Freecam.Fov = Ui.Slider("Zoom (field of view)", Freecam.Fov, 5f, 120f, 60f, "0");
+                Photo.Roll = Ui.Slider("Tilt", Photo.Roll, -90f, 90f, 0f, "0");
+                if (Ui.Btn("Turn Lucius to the camera")) Photo.FaceCamera(Camera.main);
+            }
+            Photo.Blur = Ui.Slider("Background blur", Photo.Blur, 0f, 1f, 0f, "0.00");
+
+            Ui.Header("Shape");
+            int shape = GUILayout.SelectionGrid(Plugin.PhotoShape.Value, Photo.Shapes, 4, Ui.Choice);
+            if (shape != Plugin.PhotoShape.Value) Plugin.PhotoShape.Value = shape;
+            Ui.Header("Size");
+            int size = GUILayout.SelectionGrid(Plugin.PhotoSize.Value, Photo.SizeNames, 4, Ui.Choice);
+            if (size != Plugin.PhotoSize.Value) Plugin.PhotoSize.Value = size;
+            int w, h;
+            Photo.Size(out w, out h);
+            GUILayout.Label("Photos will be " + w + " x " + h + " pixels.", Ui.Small);
+
+            Ui.Header("Where they go");
+            Set(Plugin.PhotoSteam, Ui.Toggle("Add to my Steam screenshots", "Puts them in Steam's screenshot list for this game. Nothing is uploaded until you do that in Steam.", Plugin.PhotoSteam.Value));
+            GUILayout.Label("Every photo is also a PNG in " + Photo.Folder, Ui.Small);
+            if (Ui.Btn("Open the photo folder")) Util.Try("Photo folder", Photo.OpenFolder);
+            GUILayout.Label("Outfits and time of day are in the World tab.", Ui.Small);
         }
 
         // ---- travel ----
@@ -204,9 +322,6 @@ namespace Lucius3Trainer
             Ui.Header("Places");
             foreach (var p in Travel.Places.ToList())
                 if (p) Target(Util.Pretty(p.building.ToString()), p.transform);
-            Ui.Header("People");
-            foreach (var c in Travel.People.ToList())
-                if (c) Target(Util.Pretty(c.name), c.transform);
         }
 
         static void Target(string name, Transform t)
@@ -359,6 +474,7 @@ namespace Lucius3Trainer
             GUILayout.Label("Click a key and press the new one. Escape cancels. The game itself uses F9 (HUD) and F12 (screenshot).", Ui.Small);
             Key("Trainer menu", Plugin.MenuKey);
             Key("Free camera", Plugin.FreecamKey);
+            Key("Photo mode", Plugin.PhotoKey);
             Key("Noclip", Plugin.NoclipKey);
             Key("Super speed", Plugin.SpeedKey);
             Key("God mode", Plugin.GodKey);

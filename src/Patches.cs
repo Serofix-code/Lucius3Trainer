@@ -16,7 +16,7 @@ namespace Lucius3Trainer
             static bool Prefix(PlayerControl __instance, out float __state)
             {
                 __state = __instance.movementSpeed;
-                if (Noclip.Active || Travel.Holding) return false;
+                if (Noclip.Active || Travel.Holding || Photo.Frozen) return false;
                 if (Cheats.SuperSpeed) __instance.movementSpeed *= Plugin.SpeedMult.Value;
                 return true;
             }
@@ -54,6 +54,13 @@ namespace Lucius3Trainer
                 float side = Cheats.SuperSpeed ? Mathf.Sqrt(Plugin.SpeedMult.Value) : 1f;
                 body.velocity = new Vector3(v.x * side, v.y * Plugin.JumpMult.Value, v.z * side);
             }
+        }
+
+        [HarmonyPatch(typeof(Character), "CheckFalling")]
+        static class PeopleWait
+        {
+            // after a teleport people can be there before their floor is
+            static bool Prefix() => !Travel.Holding;
         }
 
         // ---- god mode ----
@@ -185,7 +192,13 @@ namespace Lucius3Trainer
         [HarmonyPatch(typeof(Achievements), "SetAchievement")]
         static class NoAchievements
         {
-            static bool Prefix() => !Plugin.BlockAchievements.Value;
+            static bool Prefix() => !Plugin.BlockAchievements.Value && !Story.Quiet;
+        }
+
+        [HarmonyPatch(typeof(Achievements), "SetStat")]
+        static class NoStats
+        {
+            static bool Prefix() => !Story.Quiet;
         }
 
         [HarmonyPatch(typeof(Player), "Save", new Type[0])]

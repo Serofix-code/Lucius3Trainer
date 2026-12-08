@@ -1,6 +1,6 @@
 # Lucius III Trainer
 
-A BepInEx 5 plugin for Lucius III (Steam, PC) that adds an in game menu with a free camera, noclip, super speed, god mode, infinite raven, hints, an item giver, teleports, outfits, time of day, a cutscene player and save copies.
+A BepInEx 5 plugin for Lucius III (Steam, PC) that adds an in game menu with a free camera, noclip, super speed, god mode, infinite raven, hints, an item giver, a story unlocker, a photo mode, teleports to places and people, outfits, time of day, a cutscene player and save copies.
 
 ## Features
 
@@ -26,10 +26,25 @@ A BepInEx 5 plugin for Lucius III (Steam, PC) that adds an in game menu with a f
 * Markers on things you can use, through walls: green is ready, orange needs something first
 * The order for locks where things have to be used in the right order
 * Markers on people and on your objective
-* In the menu: give yourself the item something needs, or teleport to it
+* In the menu: one button that does what a locked thing needs, or teleport to it
+
+**Story**
+* Every scene that can start in this chapter, what it still needs, and a button that does it: turns on a story step like "Boat Ready", gives you the item, or counts someone as dead
+* All 60 story steps the game remembers, to mark as done or undo
+* Your save is copied first
+
+**People**
+* Teleport to a person. You land in front of them
+* Most people are only put in town when you come near. The trainer knows where that is and takes you there first
+
+**Photo mode**
+* Stops time in the middle of any movement, hides the HUD and lets the camera fly
+* Zoom, tilt, background blur, and Lucius can turn to the camera
+* Wide, square, upright or screen shape, from HD to 5K, whatever your screen is
+* Photos are PNG files in `Pictures/Lucius III photos`, and also show up in your Steam screenshots if you want. Nothing is uploaded by itself
 
 **Travel**
-* Teleport to your objective, any place on the map, any person, or back to where you last stood
+* Teleport to your objective, any place on the map, or back to where you last stood
 * Save your own spots and go back to them
 * Unlock the whole map
 
@@ -57,6 +72,7 @@ A BepInEx 5 plugin for Lucius III (Steam, PC) that adds an in game menu with a f
 | F6 | Infinite raven on or off |
 | F7 | Hint panel on or off |
 | F8 | Markers on or off |
+| F10 | Photo mode on or off |
 
 While flying:
 
@@ -69,6 +85,16 @@ While flying:
 | E / Q | Up / down (free camera only) |
 | Z / X | Zoom (free camera only) |
 | T | Bring Lucius to the camera (free camera only) |
+
+In photo mode the same keys fly the camera, and:
+
+| Key | What it does |
+|-----|--------------|
+| Left click | Take a photo |
+| F | Stop time or let it run |
+| L | Lucius turns to the camera |
+| C / V, R | Tilt the camera, level it again |
+| H | Hide or show the key list (it is never in the photo) |
 
 Change the F keys in the Keys tab, or in `BepInEx/config/serofix.lucius3trainer.cfg`.
 
@@ -85,6 +111,8 @@ To remove it, delete the `BepInEx/plugins/Lucius3Trainer` folder.
 
 * Copy your save in the Saves tab before you go wild. The game's own saves are in `%USERPROFILE%\AppData\LocalLow\Shiver Games\Lucius III`, the copies are in `BepInEx/config/Lucius3Trainer/saves`.
 * Giving or removing an item makes the game save.
+* Changing the story in the Story or Hints tab saves the game too. Skipping ahead can leave a mission in a strange state; the copy from before is in the Saves tab.
+* Places and people far away only load while time runs, so press F in photo mode if something is missing.
 * Playing a cutscene moves the story. It can jump you to another chapter or break the mission you are on.
 * Items the trainer gives you do not count towards achievements. Giving yourself bobbleheads can make you miss the bobblehead achievements in that playthrough, because the game looks for an exact number.
 * The game uses F9 (HUD) and F12 (screenshot) itself.

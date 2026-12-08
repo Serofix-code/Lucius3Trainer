@@ -38,7 +38,7 @@ namespace Lucius3Trainer
             if (SolveTelekinesis && CameraManager.Get.CameraState != CameraStates.TelekCamera) SolveTelekinesis = false;
 
             // The game resets its speed to 1 whenever the camera changes, so keep putting ours back
-            if (Gamespeed != 1f && !Util.InCutscene && !Game.Get.Menu.activeInHierarchy)
+            if (Gamespeed != 1f && !Photo.Frozen && !Util.InCutscene && !Game.Get.Menu.activeInHierarchy)
             {
                 var state = CameraManager.Get.CameraState;
                 if (state == CameraStates.PlayerCamera || state == CameraStates.BirdCamera || state == CameraStates.FlyCam)
@@ -49,7 +49,7 @@ namespace Lucius3Trainer
         public static void SetGameSpeed(float speed)
         {
             Gamespeed = speed;
-            if (Game.Get && !Game.Get.Menu.activeInHierarchy) Game.Get.SetGameSpeed(speed);
+            if (Game.Get && !Photo.Frozen && !Game.Get.Menu.activeInHierarchy) Game.Get.SetGameSpeed(speed);
         }
     }
 }

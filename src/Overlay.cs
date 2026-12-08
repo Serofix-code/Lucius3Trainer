@@ -9,6 +9,7 @@ namespace Lucius3Trainer
         public static void Draw(float w, float h, float scale)
         {
             if (!Util.InGame || Util.InCutscene || Game.Get.Menu.activeInHierarchy) return;
+            if (Photo.Active) { Photo.Draw(w, h); return; }
             if (Event.current.type == EventType.Repaint) Util.Try("Markers", () => Markers(scale));
             if (Plugin.HintsPanel.Value && !TrainerBehaviour.MenuOpen) Panel(w);
             Status(h);
@@ -23,9 +24,13 @@ namespace Lucius3Trainer
                 text = "Noclip   move keys fly   Space up   Ctrl down   Shift fast   Alt slow   wheel speed (" + Plugin.NoclipSpeed.Value.ToString("0.#") + ")   " + Plugin.NoclipKey.Value + " stop";
             else if (Travel.Holding)
                 text = "Loading the area...";
-            if (text == null || TrainerBehaviour.MenuOpen) return;
+            if (text != null && !TrainerBehaviour.MenuOpen) Bar(h - 36, text);
+        }
+
+        public static void Bar(float y, string text)
+        {
             var size = Ui.Line.CalcSize(new GUIContent(text));
-            var r = new Rect(12, h - 36, Mathf.Min(size.x, 1100) + 18, 24);
+            var r = new Rect(12, y, Mathf.Min(size.x, 1100) + 18, 24);
             Ui.Fill(r, new Color(0.05f, 0.04f, 0.04f, 0.75f));
             GUI.Label(new Rect(r.x + 8, r.y, r.width, r.height), text, Ui.Line);
         }

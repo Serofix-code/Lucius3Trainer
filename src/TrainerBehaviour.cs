@@ -12,6 +12,11 @@ namespace Lucius3Trainer
         Rect _window = new Rect(40, 40, Menu.Width, 640);
         static bool _blockedInput;
         static EventSystem _events;
+        static TrainerBehaviour _self;
+
+        void Awake() => _self = this;
+
+        public static void Run(System.Collections.IEnumerator routine) => _self.StartCoroutine(routine);
 
         public static void Toast(string text)
         {
@@ -46,6 +51,7 @@ namespace Lucius3Trainer
             else if (MenuOpen && Input.GetKeyDown(KeyCode.Escape)) SetOpen(false);
 
             if (Input.GetKeyDown(Plugin.FreecamKey.Value)) Util.Try("Freecam", Freecam.Toggle);
+            if (Input.GetKeyDown(Plugin.PhotoKey.Value)) Util.Try("Photo mode", Photo.Toggle);
             if (Input.GetKeyDown(Plugin.NoclipKey.Value)) Util.Try("Noclip", Noclip.Toggle);
             if (Input.GetKeyDown(Plugin.SpeedKey.Value)) Flip(ref Cheats.SuperSpeed, "Super speed");
             if (Input.GetKeyDown(Plugin.GodKey.Value)) Flip(ref Cheats.God, "God mode");

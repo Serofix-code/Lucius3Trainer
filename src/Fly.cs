@@ -129,19 +129,20 @@ namespace Lucius3Trainer
             PlayerCamera.Get.enabled = false;
             var bird = PlayerCamera.Get.GetComponent<BirdCam>();
             if (bird) bird.enabled = false;
-            if (state == CameraStates.PlayerCamera)
+            if (state == CameraStates.PlayerCamera && !Photo.Active)
             {
                 Player.Get.myAnimator.SetFloat("Forward", 0f);
                 Player.Get.myAnimator.SetFloat("Turn", 0f);
             }
             MainHUD.Get.DisableCrosshairs();
             Active = true;
-            TrainerBehaviour.Toast("Free camera on");
+            if (!Photo.Active) TrainerBehaviour.Toast("Free camera on");
         }
 
         public static void Disable()
         {
             if (!Active) return;
+            string name = Photo.Active ? "Photo mode" : "Free camera";
             Release();
             // gives the camera, the mouse and the crosshair back the way the game does it
             if (CameraManager.Get)
@@ -154,7 +155,7 @@ namespace Lucius3Trainer
                     Travel.HoldUntilLoaded(false);
                 }
             }
-            TrainerBehaviour.Toast("Free camera off");
+            TrainerBehaviour.Toast(name + " off");
         }
 
         static void Release()
@@ -166,6 +167,7 @@ namespace Lucius3Trainer
                 _cam.transform.localRotation = _homeRot;
             }
             if (PlayerCamera.Get) PlayerCamera.Get.enabled = true;
+            Photo.Closed();
             _cam = null;
         }
 
@@ -183,15 +185,17 @@ namespace Lucius3Trainer
             if (!Active) return;
             // a cutscene, a loading screen or the pause menu took over
             if (!_cam || !Util.InGame || Util.InCutscene || CameraManager.Get.CameraState != CameraStates.FlyCam) { Release(); return; }
+            if (Photo.Active) Photo.Update(_cam);
             if (TrainerBehaviour.MenuOpen) return;
 
-            if (Input.GetKeyDown(KeyCode.T)) { TeleportHere(); return; }
+            if (Input.GetKeyDown(KeyCode.T) && !Photo.Active) { TeleportHere(); return; }
 
-            Plugin.FreecamSpeed.Value = Fly.Scroll(Plugin.FreecamSpeed.Value);
+            if (Photo.Active) Photo.Speed = Fly.Scroll(Photo.Speed);
+            else Plugin.FreecamSpeed.Value = Fly.Scroll(Plugin.FreecamSpeed.Value);
             float sens = Mathf.Max(0.2f, PlayerCamera.Get.sensitivityX) * Mathf.Clamp(Fov / 60f, 0.1f, 1f);
             _yaw += Input.GetAxis("Mouse X") * sens;
             _pitch = Mathf.Clamp(_pitch - Input.GetAxis("Mouse Y") * PlayerCamera.Get.invert * sens, -89f, 89f);
-            _pos += Fly.Input3D(_cam.transform, true) * Plugin.FreecamSpeed.Value * Time.unscaledDeltaTime;
+            _pos += Fly.Input3D(_cam.transform, true) * (Photo.Active ? Photo.Speed : Plugin.FreecamSpeed.Value) * Time.unscaledDeltaTime;
             if (Input.GetKey(KeyCode.Z)) Fov -= 40f * Time.unscaledDeltaTime;
             if (Input.GetKey(KeyCode.X)) Fov += 40f * Time.unscaledDeltaTime;
             Fov = Mathf.Clamp(Fov, 5f, 120f);
@@ -201,7 +205,7 @@ namespace Lucius3Trainer
         {
             if (!Active || !_cam) return;
             _cam.transform.position = _pos;
-            _cam.transform.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+            _cam.transform.rotation = Quaternion.Euler(_pitch, _yaw, Photo.Roll);
             _cam.fieldOfView = Fov;
             if (!TrainerBehaviour.MenuOpen)
             {

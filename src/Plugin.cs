@@ -13,13 +13,14 @@ namespace Lucius3Trainer
     {
         public const string Guid = "serofix.lucius3trainer";
         public const string Name = "Lucius III Trainer";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
 
         internal static ManualLogSource Log;
 
-        internal static ConfigEntry<KeyCode> MenuKey, FreecamKey, NoclipKey, SpeedKey, GodKey, RavenKey, HintsKey, EspKey;
+        internal static ConfigEntry<KeyCode> MenuKey, FreecamKey, NoclipKey, SpeedKey, GodKey, RavenKey, HintsKey, EspKey, PhotoKey;
         internal static ConfigEntry<float> MenuScale, SpeedMult, JumpMult, RavenSpeed, FreecamSpeed, NoclipSpeed, HintRange;
-        internal static ConfigEntry<bool> HintsPanel, HintsNext, Esp, EspBlocked, EspPeople, BlockAchievements;
+        internal static ConfigEntry<bool> HintsPanel, HintsNext, Esp, EspBlocked, EspPeople, BlockAchievements, PhotoSteam;
+        internal static ConfigEntry<int> PhotoShape, PhotoSize;
 
         void Awake()
         {
@@ -33,6 +34,7 @@ namespace Lucius3Trainer
             RavenKey = Config.Bind("Keys", "InfiniteRaven", KeyCode.F6, "Infinite raven on or off");
             HintsKey = Config.Bind("Keys", "Hints", KeyCode.F7, "Hint panel on or off");
             EspKey = Config.Bind("Keys", "Markers", KeyCode.F8, "Markers on things you can use, on or off");
+            PhotoKey = Config.Bind("Keys", "PhotoMode", KeyCode.F10, "Photo mode on or off");
 
             MenuScale = Config.Bind("General", "MenuScale", 0f, "Size of the menu. 0 picks one that fits your resolution, 1 is normal, 2 is double");
             BlockAchievements = Config.Bind("General", "BlockAchievements", false, "Stop the game from unlocking any Steam achievement. Items the trainer gives never count towards them either way");
@@ -49,6 +51,10 @@ namespace Lucius3Trainer
             EspBlocked = Config.Bind("Hints", "MarkLocked", true, "Also mark things that need something else first");
             EspPeople = Config.Bind("Hints", "MarkPeople", false, "Mark the people around you");
             HintRange = Config.Bind("Hints", "Range", 40f, "How far (in meters) hints and markers look");
+
+            PhotoShape = Config.Bind("Photo", "Shape", 1, "0 like the screen, 1 wide 16:9, 2 square, 3 upright 2:3");
+            PhotoSize = Config.Bind("Photo", "Size", 2, "Longest side of a photo: 0 is 1920, 1 is 2560, 2 is 3840, 3 is 5120 pixels");
+            PhotoSteam = Config.Bind("Photo", "AddToSteam", true, "Also add photos to your own Steam screenshots for this game. Nothing is uploaded");
 
             var harmony = new Harmony(Guid);
             foreach (var type in typeof(Patches).GetNestedTypes(AccessTools.all))

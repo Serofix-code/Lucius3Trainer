@@ -136,7 +136,7 @@ namespace Lucius3Trainer
             return item;
         }
 
-        static void SaveBag()
+        public static void SaveBag()
         {
             if (SaveManager.Get && !Util.InCutscene) SaveManager.Get.Save("");
         }

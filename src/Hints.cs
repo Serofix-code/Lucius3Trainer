@@ -15,7 +15,7 @@ namespace Lucius3Trainer
             public string Name, Action, Leads;
             public bool Ready;
             public List<string> Needs = new List<string>();
-            public List<Items.Entry> NeedItems = new List<Items.Entry>();
+            public List<Story.Fix> Fixes; // what would make it work, null when the trainer can't
             public string Order; // place in a "use these in the right order" lock
             public float Dist;
         }
@@ -83,19 +83,11 @@ namespace Lucius3Trainer
             if (ev.result != null && ev.result.type == ResultTypes.Cutscene) t.Leads = Util.Pretty(ev.result.CutsceneName);
             else if (ev.result != null && ev.result.type == ResultTypes.Inventory) t.Leads = "goes in your bag";
 
-            // same and/or order the game uses
-            bool ok = true;
-            foreach (var c in ev.conditions)
-            {
-                string need;
-                Items.Entry give;
-                bool pass = Passes(item, c, out need, out give);
-                if (!pass && need != null) t.Needs.Add(need);
-                if (!pass && give != null) t.NeedItems.Add(give);
-                ok = c.type == SGConditionType.OR ? ok || pass : ok && pass;
-            }
-            t.Ready = ok;
-            if (ok) { t.Needs.Clear(); t.NeedItems.Clear(); }
+            var needs = ev.conditions.Select(c => Passes(item, c)).ToList();
+            t.Ready = Story.Ready(needs);
+            if (t.Ready) return t;
+            t.Needs = needs.Where(n => !n.Pass && n.Text != null).Select(n => n.Text).ToList();
+            t.Fixes = Story.Solve(needs);
             return t;
         }
 
@@ -111,61 +103,63 @@ namespace Lucius3Trainer
             }
         }
 
-        static bool Passes(Item item, SGCondition c, out string need, out Items.Entry give)
+        static Story.Need Passes(Item item, SGCondition c)
         {
-            need = null;
-            give = null;
+            var n = new Story.Need { Or = c.type == SGConditionType.OR, Text = "something else first" };
             var bag = Player.Get.inventory;
 
             var with = c as UseWithObject;
             if (with != null)
             {
-                if (string.IsNullOrEmpty(with.obj.id)) { need = "an item"; return false; }
-                if (bag.SelectedItem && bag.SelectedItem.name.Contains(with.obj.id)) return true;
-                give = Items.Find(with.obj.id);
-                string name = give != null ? give.Name : Items.NameOf(with.obj.id);
-                bool have = give != null ? Items.Count(give) > 0 : bag.InventoryItems.Any(i => i && i.name.Contains(with.obj.id));
-                need = have ? "select the " + name + " in your bag" : "the " + name;
-                return false;
+                n.Text = "an item";
+                if (string.IsNullOrEmpty(with.obj.id)) return n;
+                n.Pass = bag.SelectedItem && bag.SelectedItem.name.Contains(with.obj.id);
+                var entry = Items.Find(with.obj.id);
+                string name = entry != null ? entry.Name : Items.NameOf(with.obj.id);
+                bool have = entry != null ? Items.Count(entry) > 0 : bag.InventoryItems.Any(i => i && i.name.Contains(with.obj.id));
+                n.Text = have ? "you to hold the " + name : "the " + name;
+                if (entry != null) n.Fix = Story.ItemFix(entry, true);
+                return n;
             }
 
             var inv = c as CheckInventory;
             if (inv != null)
             {
-                bool have = bag.CheckInventory(inv.item);
-                if (have != inv.reversed) return true;
-                if (inv.reversed) need = "not while you carry the " + Items.NameOf(inv.item);
-                else { give = Items.Find(inv.item); need = "the " + Items.NameOf(inv.item); }
-                return false;
+                n.Pass = bag.CheckInventory(inv.item) != inv.reversed;
+                n.Text = (inv.reversed ? "you not to carry the " : "the ") + Items.NameOf(inv.item);
+                var entry = Items.Find(inv.item);
+                if (entry != null && !inv.reversed) n.Fix = Story.ItemFix(entry, false);
+                return n;
             }
 
             var chapter = c as CheckChapter;
             if (chapter != null)
             {
-                if ((Game.Get.CurrentChapter == chapter.chapter) != chapter.ReverseCondition) return true;
-                need = (chapter.ReverseCondition ? "not in " : "only in ") + Util.Pretty(chapter.chapter.ToString());
-                return false;
+                n.Pass = (Game.Get.CurrentChapter == chapter.chapter) != chapter.ReverseCondition;
+                n.Text = (chapter.ReverseCondition ? "any chapter but " : "") + Util.Pretty(chapter.chapter.ToString());
+                return n;
             }
 
             var alive = c as CheckCharacterAlive;
             if (alive != null)
             {
-                bool dead = Player.Get.killedCharacters.Contains(alive.obj.id);
-                if (dead == (alive.checkType == CheckCharacterAlive.CheckType.Dead)) return true;
-                need = Util.Pretty(alive.obj.id) + (dead ? " had to be alive" : " has to die first");
-                return false;
+                bool dead = alive.checkType == CheckCharacterAlive.CheckType.Dead;
+                n.Pass = Player.Get.killedCharacters.Contains(alive.obj.id) == dead;
+                n.Text = Util.Pretty(alive.obj.id) + (dead ? " to die first" : " to be alive");
+                n.Fix = Story.DeathFix(alive.obj.id, dead);
+                return n;
             }
 
             var active = c as CheckGameObject;
             if (active != null)
             {
+                bool on = active.checkType == CheckGameObject.CheckType.Active;
                 var target = Resolve(active.obj);
-                if (!target) return true; // what the game does too
-                if (target.activeInHierarchy == (active.checkType == CheckGameObject.CheckType.Active)) return true;
-                need = active.checkType == CheckGameObject.CheckType.Active
-                    ? "the story to reach \"" + Util.Pretty(target.name) + "\""
-                    : "\"" + Util.Pretty(target.name) + "\" out of the way";
-                return false;
+                if (!target) { n.Pass = true; return n; } // what the game does too
+                n.Pass = target.activeInHierarchy == on;
+                n.Text = "\"" + Util.Pretty(target.name) + "\"" + (on ? "" : " not done yet");
+                n.Fix = Story.SwitchFix(target, on);
+                return n;
             }
 
             var used = c as CheckItemUsed;
@@ -173,29 +167,22 @@ namespace Lucius3Trainer
             {
                 var target = Resolve(used.usedItem);
                 var other = target ? target.GetComponent<Item>() : null;
-                if (other && other.itemUsed) return true;
-                need = "use the " + Util.Pretty(used.usedItem.id) + " first";
-                return false;
+                n.Pass = other && other.itemUsed;
+                n.Text = "the " + Util.Pretty(used.usedItem.id) + " used first";
+                if (other) n.Fix = new Story.Fix { Text = "Count " + Util.Pretty(other.name) + " as used", Changes = true, Do = () => other.itemUsed = true };
+                return n;
             }
 
-            var area = c as CheckArea;
-            if (area != null)
-            {
-                if (area.CheckCondition(item.gameObject)) return true;
-                need = "stand in the right spot next to it";
-                return false;
-            }
-
-            if (c.CheckCondition(item.gameObject)) return true;
-            need = "something else first";
-            return false;
+            n.Pass = c.CheckCondition(item.gameObject);
+            if (c is CheckArea) n.Text = "you to stand in the right spot next to it";
+            return n;
         }
 
         static readonly Dictionary<string, GameObject> Known = new Dictionary<string, GameObject>();
         static readonly Dictionary<string, float> RetryAt = new Dictionary<string, float>();
 
         // SGObject.target searches the whole town every time it finds nothing, so remember the misses
-        static GameObject Resolve(SGObject obj)
+        public static GameObject Resolve(SGObject obj)
         {
             if (obj == null) return null;
             if (obj._targ) return obj._targ;
