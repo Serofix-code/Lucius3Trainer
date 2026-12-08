@@ -138,6 +138,6 @@ That also copies the DLL into the game. If the game is not in the default Steam 
 
 ## License
 
-The source code is public, so you can check what it does or build it yourself. You can change it and share your version too, just don't sell or reupload mine. The full rules are in the [Serofix License](LICENSE). Versions up to 1.2.0 came out under MIT.
+The source code is public, so you can check what it does or build it yourself. You can change it and share your version, and if you change a lot you can even charge money for it. Just don't reupload or sell mine as it is. The full rules are in the [Serofix License](LICENSE). Versions up to 1.2.0 came out under MIT.
 
 Lucius III belongs to Shiver Games. This is a fan project and ships no game files, so you need your own copy of the game.

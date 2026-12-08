@@ -1,4 +1,4 @@
-Serofix License 1.0
+Serofix License 1.1
 
 Copyright (c) 2026 Serofix
 
@@ -22,7 +22,8 @@ paywall.
 
 You can share a version you really changed if you do all of this:
 
-  a. Share it for free.
+  a. Share it for free. If you changed a lot, you can charge money for it, see
+     section 4.
   b. Make its full source code public.
   c. Put it under this same license and keep this file with it.
   d. Say that it is an edited version and what you changed.
@@ -33,13 +34,14 @@ does not count as a real change.
 
 4. Big changes
 
-If your version is mostly your own work, you can do what you want with it. You
-can sell it, keep its code private and use another license. The same goes for
-your own project that only uses parts of mine.
+If you changed the project a lot, you can do what you want with your version.
+You can charge money for it, keep its code private and use another license. The
+same goes for your own project that only uses parts of mine.
 
-"Mostly your own work" means that most of the code, or most of what it does,
-was made by you and not taken from the project. If you are not sure, ask me
-first.
+"A lot" means you added or rewrote something big yourself, so people would want
+your version because of your work and not only because of mine. It does not
+have to be most of the project. A few small fixes or tweaks are not enough. If
+you are not sure, ask me first.
 
 Sections 2 and 3 do not apply to these versions, but you still have to credit
 Serofix and link to the original project, and section 5 still applies.
