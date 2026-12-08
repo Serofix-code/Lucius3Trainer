@@ -1,6 +1,11 @@
-Serofix License 1.1
+Serofix License 1.2
 
 Copyright (c) 2026 Serofix
+
+I want everyone to be able to use my work, learn from it and make something new
+with it. I just don't want people to change nothing and make money with it. If
+you change it a lot, it's yours to do what you want with. These are the rules
+for that.
 
 "The project" means the code and files this license comes with. "You" means
 anyone who uses, changes or shares it.
@@ -15,8 +20,14 @@ I published it, for example to send me a fix.
 2. Unchanged copies
 
 Do not upload unchanged copies somewhere else. Link to my page instead, so
-people always get the real files. Do not sell the project or put it behind a
-paywall.
+people always get the real files.
+
+Do not sell the project, put it behind a paywall or make money from the download
+in another way.
+
+If my page for the project has been gone for more than 30 days, you can upload
+unchanged copies so it doesn't get lost. Keep them free, keep this file with them
+and credit Serofix.
 
 3. Edited versions
 
@@ -59,18 +70,26 @@ steals accounts or data or harms people's devices.
 This license only covers what I made. Games, their files and names, and
 libraries made by others belong to their owners and have their own rules.
 
-7. Asking for more
+7. Fixes you send me
 
-I can allow more than this license does. That only counts if I say so in
-writing.
+If you send me a fix or something else for the project, it stays yours, but I
+can use, change and share it as part of the project for free. That also counts
+for later versions and if I change the license. Only send me things you are
+allowed to share.
 
-8. If you break the rules
+8. Asking me
+
+If you are not sure about something or want to do more than this license
+allows, open an issue on the GitHub page of the project. I can say yes to more,
+but it only counts if I say so in writing.
+
+9. If you break the rules
 
 Your rights under this license end if you break it. If it was the first time
 and you fix it within 30 days after you find out, you get them back. People who
 got a version from you keep their rights as long as they follow the rules.
 
-9. No warranty
+10. No warranty
 
 THE PROJECT IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
