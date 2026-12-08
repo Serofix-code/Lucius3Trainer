@@ -178,6 +178,22 @@ namespace Lucius3Trainer
             static bool Prefix() => !TrainerBehaviour.MenuOpen;
         }
 
+        // ---- the game's own F keys ----
+
+        [HarmonyPatch(typeof(BugReporting.BugReportingMgr), "Update")]
+        static class NoBugReport
+        {
+            // All this does is open the bug report box on F2 and F3
+            static bool Prefix() => false;
+        }
+
+        [HarmonyPatch(typeof(FPSmeter), "Update")]
+        static class NoFpsMeter
+        {
+            // F10 is also the game's frame counter
+            static bool Prefix() => !Input.GetKeyDown(KeyCode.F10);
+        }
+
         // ---- the rest ----
 
         [HarmonyPatch(typeof(FloatingTelekObject), "isDone")]

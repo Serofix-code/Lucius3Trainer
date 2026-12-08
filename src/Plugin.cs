@@ -13,11 +13,11 @@ namespace Lucius3Trainer
     {
         public const string Guid = "serofix.lucius3trainer";
         public const string Name = "Lucius III Trainer";
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
 
         internal static ManualLogSource Log;
 
-        internal static ConfigEntry<KeyCode> MenuKey, FreecamKey, NoclipKey, SpeedKey, GodKey, RavenKey, HintsKey, EspKey, PhotoKey;
+        internal static ConfigEntry<KeyCode> MenuKey, FreecamKey, NoclipKey, SpeedKey, GodKey, RavenKey, HintsKey, EspKey, PhotoKey, DevKey;
         internal static ConfigEntry<float> MenuScale, SpeedMult, JumpMult, RavenSpeed, FreecamSpeed, NoclipSpeed, HintRange;
         internal static ConfigEntry<bool> HintsPanel, HintsNext, Esp, EspBlocked, EspPeople, BlockAchievements, PhotoSteam;
         internal static ConfigEntry<int> PhotoShape, PhotoSize;
@@ -35,6 +35,7 @@ namespace Lucius3Trainer
             HintsKey = Config.Bind("Keys", "Hints", KeyCode.F7, "Hint panel on or off");
             EspKey = Config.Bind("Keys", "Markers", KeyCode.F8, "Markers on things you can use, on or off");
             PhotoKey = Config.Bind("Keys", "PhotoMode", KeyCode.F10, "Photo mode on or off");
+            DevKey = Config.Bind("Keys", "DevView", KeyCode.F11, "Dev view on or off");
 
             MenuScale = Config.Bind("General", "MenuScale", 0f, "Size of the menu. 0 picks one that fits your resolution, 1 is normal, 2 is double");
             BlockAchievements = Config.Bind("General", "BlockAchievements", false, "Stop the game from unlocking any Steam achievement. Items the trainer gives never count towards them either way");

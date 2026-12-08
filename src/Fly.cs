@@ -186,7 +186,7 @@ namespace Lucius3Trainer
             // a cutscene, a loading screen or the pause menu took over
             if (!_cam || !Util.InGame || Util.InCutscene || CameraManager.Get.CameraState != CameraStates.FlyCam) { Release(); return; }
             if (Photo.Active) Photo.Update(_cam);
-            if (TrainerBehaviour.MenuOpen) return;
+            if (TrainerBehaviour.MenuOpen || DevView.Pointer) return;
 
             if (Input.GetKeyDown(KeyCode.T) && !Photo.Active) { TeleportHere(); return; }
 
@@ -207,7 +207,7 @@ namespace Lucius3Trainer
             _cam.transform.position = _pos;
             _cam.transform.rotation = Quaternion.Euler(_pitch, _yaw, Photo.Roll);
             _cam.fieldOfView = Fov;
-            if (!TrainerBehaviour.MenuOpen)
+            if (!TrainerBehaviour.MenuOpen && !DevView.Pointer)
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;

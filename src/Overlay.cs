@@ -17,6 +17,7 @@ namespace Lucius3Trainer
 
         static void Status(float h)
         {
+            if (DevView.Active) return;
             string text = null;
             if (Freecam.Active)
                 text = "Free camera   move keys fly   Space/E up   Ctrl/Q down   Shift fast   Alt slow   wheel speed (" + Plugin.FreecamSpeed.Value.ToString("0.#") + ")   Z/X zoom   T bring Lucius here   " + Plugin.FreecamKey.Value + " stop";

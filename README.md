@@ -31,6 +31,24 @@ The Story, People, Photo and Achievements tabs are new in version 1.1.0.
 ![Lucius in front of the diner, taken in photo mode](docs/photo.jpg)
 *Photo mode hides the HUD and lets you put the camera anywhere.*
 
+### Dev view
+
+New in version 1.2.0. Press **F11**, then click on anything: a person, a lamp, a wall, a whole building.
+
+![The dev view with a person selected](docs/devview.jpg)
+
+* **Look and delete.** See what a thing is, copy it or make it disappear.
+* **Outfits and textures.** Put people in any outfit the game has for them, and use the game's textures on other things.
+* **Other versions of a building.** Show how it looks in another chapter, switch broken and hidden parts on or off, or burn it down.
+* **Spawn** items you can pick up, people and whole buildings. Spawned people only stand there. They do not talk or take part in the story.
+
+![The diner, and the same diner burned down](docs/burned.jpg)
+*The game only has Dante Manor as a real ruin. Other buildings get its burned walls and a charred look.*
+
+![A group of spawned people in front of the diner](docs/people.jpg)
+
+The Changes tab lists everything you did and can undo it. Nothing from the dev view goes into your save, except items you pick up. The rest is gone when you restart the game.
+
 ### Achievements
 
 Each one has two buttons, and both ask for a second click:
@@ -64,9 +82,12 @@ You should have `BepInEx/plugins/Lucius3Trainer/Lucius3Trainer.dll`. To update, 
 | F7 | Hint panel |
 | F8 | Markers |
 | F10 | Photo mode |
+| F11 | Dev view |
+
+The game has its own bug report box on F2 and F3 and a frame counter on F10. The trainer turns those off, so they no longer pop up.
 
 <details>
-<summary><b>Flying and photo mode keys</b></summary>
+<summary><b>Flying, photo mode and dev view keys</b></summary>
 
 | While flying | What it does |
 |--------------|--------------|
@@ -86,6 +107,13 @@ You should have `BepInEx/plugins/Lucius3Trainer/Lucius3Trainer.dll`. To update, 
 | C / V | Tilt the camera |
 | R | Level it again |
 | H | Hide or show the key list (it is never in the photo) |
+
+| In the dev view | What it does |
+|-----------------|--------------|
+| Left click | Select, or put down what you are placing |
+| Hold the right mouse button | Look around, and fly with your move keys |
+| Mouse wheel | Turn what you are placing |
+| Del | Delete what is selected |
 
 </details>
 

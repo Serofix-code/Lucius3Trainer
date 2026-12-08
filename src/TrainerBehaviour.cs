@@ -11,7 +11,7 @@ namespace Lucius3Trainer
         static float _toastUntil;
         Rect _window = new Rect(40, 40, Menu.Width, 640);
         static bool _blockedInput;
-        static EventSystem _events;
+        static readonly System.Collections.Generic.List<BaseInputModule> _clicks = new System.Collections.Generic.List<BaseInputModule>();
         static TrainerBehaviour _self;
 
         void Awake() => _self = this;
@@ -41,6 +41,7 @@ namespace Lucius3Trainer
             Util.Try("Noclip", Noclip.Update);
             Util.Try("Travel", Travel.Update);
             Util.Try("Cheats", Cheats.Update);
+            Util.Try("Dev view", DevView.Update);
             Hints.Update(Plugin.HintsPanel.Value || Plugin.Esp.Value || (MenuOpen && Menu.ShowsHints));
             if (MenuOpen) Util.Try("Menu", Menu.Update);
         }
@@ -52,6 +53,7 @@ namespace Lucius3Trainer
 
             if (Input.GetKeyDown(Plugin.FreecamKey.Value)) Util.Try("Freecam", Freecam.Toggle);
             if (Input.GetKeyDown(Plugin.PhotoKey.Value)) Util.Try("Photo mode", Photo.Toggle);
+            if (Input.GetKeyDown(Plugin.DevKey.Value)) Util.Try("Dev view", DevView.Toggle);
             if (Input.GetKeyDown(Plugin.NoclipKey.Value)) Util.Try("Noclip", Noclip.Toggle);
             if (Input.GetKeyDown(Plugin.SpeedKey.Value)) Flip(ref Cheats.SuperSpeed, "Super speed");
             if (Input.GetKeyDown(Plugin.GodKey.Value)) Flip(ref Cheats.God, "God mode");
@@ -69,13 +71,24 @@ namespace Lucius3Trainer
         void LateUpdate()
         {
             Util.Try("Freecam camera", Freecam.LateUpdate);
-            if (!MenuOpen) return;
+            if (!MenuOpen && !DevView.Pointer) { Unblock(); return; }
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
-            // keep clicks from reaching the game's own buttons underneath
-            if (EventSystem.current) { _events = EventSystem.current; _events.enabled = false; }
+            // Keep clicks from reaching the game's own buttons underneath. The event system itself has to stay on,
+            // without it Game.Update stops halfway and the lamps around you no longer switch on.
+            if (EventSystem.current)
+                foreach (var m in EventSystem.current.GetComponents<BaseInputModule>())
+                    if (m.enabled) { m.enabled = false; _clicks.Add(m); }
             // a level change makes a new Game object
             if (Game.Get && !Game.Get.inputOccupied) { Game.Get.inputOccupied = true; _blockedInput = true; }
+        }
+
+        static void Unblock()
+        {
+            if (_blockedInput && Game.Get) Game.Get.inputOccupied = false;
+            _blockedInput = false;
+            foreach (var m in _clicks) if (m) m.enabled = true;
+            _clicks.Clear();
         }
 
         public static void SetOpen(bool open)
@@ -85,10 +98,7 @@ namespace Lucius3Trainer
             if (open) { Hints.Rescan(); return; }
 
             GUIUtility.keyboardControl = 0;
-            if (_blockedInput && Game.Get) Game.Get.inputOccupied = false;
-            _blockedInput = false;
-            if (_events) _events.enabled = true;
-            _events = null;
+            Unblock();
             // keep the pointer when a menu of the game itself is open
             bool pointer = !CameraManager.Get || CameraManager.Get.CameraState == CameraStates.MenuCamera || CameraManager.Get.CameraState == CameraStates.ActionCamera;
             Cursor.lockState = pointer ? CursorLockMode.None : CursorLockMode.Locked;
@@ -105,6 +115,7 @@ namespace Lucius3Trainer
             float w = Screen.width / s, h = Screen.height / s;
 
             Overlay.Draw(w, h, s);
+            DevView.Draw(w, h, s);
 
             if (MenuOpen)
             {

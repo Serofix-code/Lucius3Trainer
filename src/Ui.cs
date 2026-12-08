@@ -12,7 +12,7 @@ namespace Lucius3Trainer
         public static readonly Color Orange = new Color32(240, 168, 84, 255);
         public static readonly Color Blue = new Color32(120, 190, 240, 255);
 
-        public static GUIStyle Window, Title, Label, Small, Head, Button, Danger, Tab, TabOn, Row, On, Off, Field, Panel, Mark, Mission, Line, Choice;
+        public static GUIStyle Window, Title, Label, Small, Head, Button, Danger, Tab, TabOn, Row, On, Off, Field, Panel, Mark, Mission, Line, Choice, Tiny;
         static GUIStyle _bar, _thumb;
         static Texture2D _white;
 
@@ -63,6 +63,8 @@ namespace Lucius3Trainer
             Small = Make(12, Dim);
             Small.wordWrap = true;
             Small.margin = new RectOffset(2, 2, 0, 4);
+            Tiny = Make(10, Dim, TextAnchor.MiddleLeft);
+            Tiny.clipping = TextClipping.Clip;
             Head = Make(14, Text);
             Head.fontStyle = FontStyle.Bold;
             Head.margin = new RectOffset(2, 2, 12, 5);

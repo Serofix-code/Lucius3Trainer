@@ -384,7 +384,9 @@ namespace Lucius3Trainer
             int picked = GUILayout.SelectionGrid(-1, LightNames, 3, Ui.Button);
             if (picked >= 0 && EnvironmentManager.Get) Util.Try("Light", () => EnvironmentManager.Get.Set(Lights[picked]));
 
-            Ui.Header("Developer console");
+            Ui.Header("Developer tools");
+            GUILayout.Label("In the dev view you click on people, things and buildings to see what they are, delete them, change their textures, outfits and versions, or spawn more.", Ui.Small);
+            if (Ui.Btn("Open the dev view   " + Plugin.DevKey.Value)) Util.Try("Dev view", DevView.Toggle);
             GUILayout.Label("The game ships with its own console. Unlock it, close this menu and press the key left of 1.", Ui.Small);
             if (Ui.Btn("Unlock the console"))
                 Util.Try("Console", () =>
@@ -507,6 +509,7 @@ namespace Lucius3Trainer
             Key("Trainer menu", Plugin.MenuKey);
             Key("Free camera", Plugin.FreecamKey);
             Key("Photo mode", Plugin.PhotoKey);
+            Key("Dev view", Plugin.DevKey);
             Key("Noclip", Plugin.NoclipKey);
             Key("Super speed", Plugin.SpeedKey);
             Key("God mode", Plugin.GodKey);
