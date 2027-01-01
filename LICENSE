@@ -1,4 +1,4 @@
-Serofix License 1.3
+Serofix License 1.4
 
 Copyright (c) 2026 Serofix
 
@@ -16,6 +16,10 @@ Free of charge, you can use the project, read the code, learn from it, build
 it yourself and change it for yourself. You can show it in videos, streams and
 pictures, also if you earn money with those. You can fork it on the site where
 I published it, for example to send me a fix.
+
+The license that came with your copy stays valid for that copy, also if I
+change the license later. A new license only counts for what I publish with it.
+Section 10 still applies.
 
 2. Unchanged copies
 
@@ -60,9 +64,18 @@ have to be most of the project. A few small fixes or tweaks are not enough. If
 you are not sure, ask me first.
 
 Sections 2 and 3 do not apply to these versions, but you still have to credit
-Serofix and link to the original project, and section 5 still applies.
+Serofix and link to the original project, and section 6 still applies.
 
-5. Rules for everyone
+5. If I stop updating
+
+If I have not published any change to the project's code on its official page
+for 3 years, you can also use the whole project under the MIT License at the
+end of this file, with "Serofix" as the copyright holder. This happens by itself,
+you don't have to ask. Once it has happened it can't be taken back, even if I
+start updating again. This only covers what I made, and fixes other people sent
+me under version 1.4 or later of this license.
+
+6. Rules for everyone
 
 Do not pretend to be me, and do not use the Serofix name to make it look like I
 made or approved your version. Giving credit is fine.
@@ -70,33 +83,59 @@ made or approved your version. Giving credit is fine.
 Do not use the project or any part of it in malware, scams, or anything that
 steals accounts or data or harms people's devices.
 
-6. Things that are not mine
+7. Things that are not mine
 
 This license only covers what I made. Games, their files and names, and
 libraries made by others belong to their owners and have their own rules.
 
-7. Fixes you send me
+8. Fixes you send me
 
 If you send me a fix or something else for the project, it stays yours, but I
 can use, change and share it as part of the project for free. That also counts
-for later versions and if I change the license. Only send me things you are
+for later versions and if I change the license. It also means your fix can be
+used under the MIT License once section 5 applies. Only send me things you are
 allowed to share.
 
-8. Asking me
+If I use your fix, I will credit you if you want that.
+
+9. Asking me
 
 If you are not sure about something or want to do more than this license
 allows, open an issue on the GitHub page of the project. I can say yes to more,
-but it only counts if I say so in writing.
+but it only counts if I say so in writing. A yes I gave in writing stays, I can't
+take it back later. It covers what I said yes to, and section 10 still applies.
 
-9. If you break the rules
+10. If you break the rules
 
 Your rights under this license end if you break it. If it was the first time
 and you fix it within 30 days after you find out, you get them back. People who
 got a version from you keep their rights as long as they follow the rules.
 
-10. No warranty
+11. No warranty
 
 THE PROJECT IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
 PURPOSE AND NONINFRINGEMENT. AS FAR AS THE LAW ALLOWS, SEROFIX IS NOT LIABLE
 FOR ANY CLAIM, DAMAGE OR OTHER PROBLEM THAT COMES FROM THE PROJECT OR ITS USE.
+
+MIT License (only applies as described in section 5)
+
+Copyright (c) 2026 Serofix
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
